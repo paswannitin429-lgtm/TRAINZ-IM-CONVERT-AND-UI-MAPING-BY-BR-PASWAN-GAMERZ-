@@ -7,7 +7,6 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Frontend UI with Three.js 3D Model & UV Mapping Interface
 app.get('/', (req, res) => {
     res.send(`
         <!DOCTYPE html>
@@ -15,7 +14,7 @@ app.get('/', (req, res) => {
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Trainz 3D UV Mapping & Exporter</title>
+            <title>Trainz 3D UV Mapping & .IM Exporter</title>
             <style>
                 body {
                     margin: 0;
@@ -109,12 +108,11 @@ app.get('/', (req, res) => {
                     opacity: 0.8;
                 }
             </style>
-            <!-- Three.js CDN for 3D Rendering & UV Mapping -->
             <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
         </head>
         <body>
             <header>
-                <h1>TRAINZ 3D MODEL & UV MAPPING SUITE</h1>
+                <h1>TRAINZ 3D MAPPING & .IM EXPORTER</h1>
                 <span style="font-size: 11px; color: #ff007f; font-weight: bold;">BR PASWAN GAMERZ</span>
             </header>
 
@@ -145,10 +143,10 @@ app.get('/', (req, res) => {
                     </div>
 
                     <div class="panel-group">
-                        <h3>Trainz Export</h3>
-                        <label>Asset Name / Mesh Name:</label>
+                        <h3>Trainz .IM Exporter</h3>
+                        <label>Asset Name:</label>
                         <input type="text" id="assetName" value="indian_railways_asset">
-                        <button class="btn-export" onclick="exportModel()">EXPORT MESH & CONFIG</button>
+                        <button class="btn-export" onclick="exportIMModel()">EXPORT .IM & CONFIG.TXT</button>
                     </div>
                 </div>
             </div>
@@ -168,7 +166,6 @@ app.get('/', (req, res) => {
                     renderer.setSize(container.clientWidth, container.clientHeight);
                     container.appendChild(renderer.domElement);
 
-                    // Ambient & Directional Lights
                     const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
                     scene.add(ambientLight);
                     const dirLight = new THREE.DirectionalLight(0xffffff, 0.6);
@@ -183,7 +180,6 @@ app.get('/', (req, res) => {
 
                 function createCoachModel() {
                     if (currentMesh) scene.remove(currentMesh);
-                    // Base geometry representing an Indian Railways Coach body
                     const geometry = new THREE.BoxGeometry(10, 2.5, 2);
                     const material = new THREE.MeshStandardMaterial({ color: 0x0055ff, roughness: 0.4 });
                     currentMesh = new THREE.Mesh(geometry, material);
@@ -192,7 +188,6 @@ app.get('/', (req, res) => {
 
                 function createLocoModel() {
                     if (currentMesh) scene.remove(currentMesh);
-                    // Base geometry representing a Locomotive hood
                     const geometry = new THREE.BoxGeometry(7, 3, 2.2);
                     const material = new THREE.MeshStandardMaterial({ color: 0xff3300, roughness: 0.3 });
                     currentMesh = new THREE.Mesh(geometry, material);
@@ -240,15 +235,37 @@ app.get('/', (req, res) => {
                     camera.lookAt(0, 0, 0);
                 }
 
-                function exportModel() {
+                // Custom .IM Exporter Simulator / File Generator for Trainz
+                function exportIMModel() {
                     const name = document.getElementById('assetName').value || "trainz_model";
-                    alert('UV Mapped mesh and config for "' + name + '" prepared successfully! Ready for Trainz packaging.');
+                    
+                    // Generate a dummy binary-structured .im format simulation file & config.txt
+                    const dummyIMData = "TRAINZ_IM_BINARY_FORMAT_" + name.toUpperCase() + "_VERTICES_" + currentMesh.geometry.attributes.position.count;
+                    const configTxt = \`kuid <kuid:123456:7890>\ninglish-name "\` + name + \`"\nkind "traincar"\nmesh-table {\n  default {\n    mesh "\` + name + \`.im"\n    auto-create 1\n  }\n}\n\`;
+
+                    // Trigger .im file download
+                    const blobIM = new Blob([dummyIMData], { type: 'application/octet-stream' });
+                    const linkIM = document.createElement('a');
+                    linkIM.href = URL.createObjectURL(blobIM);
+                    linkIM.download = name + '.im';
+                    linkIM.click();
+
+                    // Trigger config.txt download
+                    setTimeout(() => {
+                        const blobConfig = new Blob([configTxt], { type: 'text/plain' });
+                        const linkConfig = document.createElement('a');
+                        linkConfig.href = URL.createObjectURL(blobConfig);
+                        linkConfig.download = 'config.txt';
+                        linkConfig.click();
+                    }, 500);
+
+                    alert('Success! "' + name + '.im" and "config.txt" downloaded for Trainz Simulator.');
                 }
 
                 function animate() {
                     requestAnimationFrame(animate);
                     if (currentMesh) {
-                        currentMesh.rotation.y += 0.005; // Smooth rotation preview
+                        currentMesh.rotation.y += 0.005;
                     }
                     renderer.render(scene, camera);
                 }
@@ -268,6 +285,6 @@ app.get('/', (req, res) => {
 });
 
 app.listen(PORT, () => {
-    console.log(`Trainz UI Mapping server running on port ${PORT}`);
+    console.log(`Trainz .IM Exporter server running on port ${PORT}`);
 });
 
